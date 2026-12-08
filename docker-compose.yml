@@ -1,0 +1,48 @@
+# API seule (+ sa base MongoDB), pour la développer et la tester (curl,
+# Postman, script Python) sur le port 5001 de la VM.
+#
+#   cp .env.example .env          # puis remplir les secrets
+#   docker compose up -d --build
+#   docker compose exec api python charger_donnees.py
+#   curl http://localhost:5001/api
+#
+# L'application complète (mongo + api + serveur web + mongo-express) se lance
+# depuis le repo rt0705-videotek-serveur, cloné à côté de celui-ci. Les deux
+# fichiers compose publient le port 5001 : n'en lancer qu'un à la fois.
+name: videotek-api
+
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--wiredTigerCacheSizeGB", "0.25"]   # petite VM : cache limité
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_UTILISATEUR:?à définir dans .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_MOT_DE_PASSE:?à définir dans .env}
+    volumes:
+      - mongo:/data/db              # les données survivent aux redémarrages
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: videotek-flask:2.0
+    env_file: .env          # MONGO_BASE, identifiants MongoDB, CLE_SERVEUR, TMDB_CLE
+    environment:
+      MONGO_HOTE: mongo
+    ports:
+      - "5001:5000"
+    volumes:
+      - .:/app              # code du projet, partagé avec l'hôte
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mongo:
+    name: videotek_mongo    # même volume que le compose global

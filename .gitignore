@@ -1,0 +1,13 @@
+# Configuration locale (clé TMDB)
+.env
+
+# Exports de données réelles
+donnees/videotheque.json
+donnees/sauvegarde-*.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
