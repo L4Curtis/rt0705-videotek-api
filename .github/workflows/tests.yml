@@ -1,0 +1,38 @@
+# Intégration continue : à chaque push et pull request, GitHub construit
+# l'image commune et lance les tests de l'API dedans, sur une vraie base MongoDB.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: pytest — API + MongoDB
+    runs-on: ubuntu-24.04
+    services:
+      mongo:                          # même image et même limite que sur la VM
+        image: mongo:8.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: ci
+          MONGO_INITDB_ROOT_PASSWORD: ci
+        options: >-
+          --ulimit nofile=64000:64000
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping: 1}).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Construire l'image videotek-flask:2.0
+        run: docker build -t videotek-flask:2.0 .
+
+      - name: Lancer les tests dans l'image (base videotek_tests)
+        run: >-
+          docker run --rm
+          --network ${{ job.services.mongo.network }}
+          -e MONGO_HOTE=mongo -e MONGO_UTILISATEUR=ci -e MONGO_MOT_DE_PASSE=ci
+          -v "$PWD:/app"
+          videotek-flask:2.0 python -m pytest -v
