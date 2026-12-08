@@ -114,7 +114,9 @@ def charger(chemin):
         donnees = json.load(fichier)
     bdd = client()[nom_base()]
     for nom in (*COLLECTIONS, "compteurs"):
-        bdd.drop_collection(nom)
+        # vider sans supprimer la collection : ses index restent, MongoDB n'a
+        # pas à recréer leurs fichiers à chaque chargement
+        bdd[nom].delete_many({})
     _bases_pretes.discard(bdd.name)
     for nom in COLLECTIONS:
         if donnees.get(nom):

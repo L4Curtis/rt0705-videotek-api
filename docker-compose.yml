@@ -20,6 +20,10 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_MOT_DE_PASSE:?à définir dans .env}
     volumes:
       - mongo:/data/db              # les données survivent aux redémarrages
+    ulimits:                      # MongoDB ouvre un fichier par collection et par
+      nofile:                     # index : limite recommandée (1024 par défaut)
+        soft: 64000
+        hard: 64000
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
