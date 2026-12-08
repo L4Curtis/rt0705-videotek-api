@@ -1,5 +1,7 @@
 # rt0705-videotek-api — tiers données de la vidéothèque
 
+[![Tests](https://github.com/L4Curtis/rt0705-videotek-api/actions/workflows/tests.yml/badge.svg)](https://github.com/L4Curtis/rt0705-videotek-api/actions/workflows/tests.yml)
+
 API REST Flask du TP **RT0705 « Gestion d'une vidéothèque »**. C'est le
 **tiers d'accès aux données** d'une application web 3 tiers : elle seule accède
 à la base **MongoDB**, applique les règles métier et interroge TMDB pour
@@ -368,6 +370,12 @@ rôle : aucune route de l'API ne le donne.
 
 ## Tests
 
+**Intégration continue** : à chaque push, GitHub Actions
+([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) construit l'image
+commune et lance les tests pytest dedans, avec un conteneur `mongo:8.0` comme
+base. Le repo du serveur web teste en plus l'application complète (compose,
+scénario curl, parcours de bout en bout).
+
 ```bash
 # tests unitaires (base videotek_tests rechargée avant chaque test et
 # supprimée à la fin, TMDB simulé)
@@ -407,5 +415,6 @@ rt0705-videotek-api/
 ├── docker-compose.yml   API seule + MongoDB (port 5001)
 ├── .env.example         variables d'environnement
 ├── requirements.txt
+├── .github/workflows/tests.yml   intégration continue (GitHub Actions)
 └── AGENTS.md            consignes pour faire évoluer le projet
 ```
